@@ -35,17 +35,30 @@ Inspired by and adapted from [Rover1218/PixelPerch](https://github.com/Rover1218
 - **Native GTK4 + libadwaita Settings App (`pixelperch-settings` or ⚙ button):** Theme presets, native colour pickers, opacity slider, hanging/floating shape, behaviour, tab toggles, and AI customization with instant live reload.
 - **Live Dictation Pill:** Integrates with local `whisper.cpp` push-to-talk (`Listening...` → `Transcribing...` → `Copied`).
 
+## Supported Compositors & Distros
+
+PixelPerch works on **any Linux distro** running a Wayland compositor that implements `wlr-layer-shell` (`zwlr_layer_shell_v1`):
+
+| Compositor | Status | Notes |
+|---|---|---|
+| **Niri** | Full support | Includes automatic fullscreen dodge via `$NIRI_SOCKET` |
+| **Hyprland** | Supported | Full layer-shell overlay & click-through |
+| **Sway / River / LabWC / Wayfire** | Supported | Full layer-shell overlay & click-through |
+| **KDE Plasma (Wayland)** | Supported | Supports `wlr-layer-shell` |
+| **GNOME (Mutter)** | Not supported | GNOME does not implement `wlr-layer-shell` |
+
 ## Build & Install
 
-### Option 1: From source (recommended)
+### 1. Install dependencies
 
-Requirements:
-- Rust toolchain (`rustup` or distro `rust`/`cargo` package)
-- `gtk4` and `libadwaita` development libraries (for `pixelperch-settings`)
-  - **Arch Linux:** `sudo pacman -S rust gtk4 libadwaita`
-  - **Fedora:** `sudo dnf install rust cargo gtk4-devel libadwaita-devel`
-  - **Ubuntu / Debian:** `sudo apt install cargo libgtk-4-dev libadwaita-1-dev libxkbcommon-dev`
-- Optional runtime tools: `wl-clipboard` (Clipboard tab), `wireplumber` / `brightnessctl` / `networkmanager` / `bluez-utils` (Controls tab)
+- **Arch Linux:** `sudo pacman -S rust gtk4 libadwaita`
+- **Fedora:** `sudo dnf install rust cargo gtk4-devel libadwaita-devel libxkbcommon-devel`
+- **Ubuntu / Debian:** `sudo apt install cargo libgtk-4-dev libadwaita-1-dev libxkbcommon-dev`
+- **openSUSE Tumbleweed:** `sudo zypper install rust cargo gtk4-devel libadwaita-devel libxkbcommon-devel`
+
+*(Optional runtime tools: `wl-clipboard` for the Clipboard tab; `wireplumber` / `brightnessctl` / `networkmanager` / `bluez` for the Controls tab.)*
+
+### 2. Build & install
 
 ```bash
 git clone https://github.com/eliasdevsxd/PixelPerch-linux
@@ -53,28 +66,44 @@ cd PixelPerch-linux
 ./packaging/install.sh
 ```
 
-This builds both `pixelperch` and `pixelperch-settings`, installs them to `~/.local/bin/`, and adds **PixelPerch Settings** to your app launcher.
+This builds `pixelperch` and `pixelperch-settings`, installs both to `~/.local/bin/`, installs the systemd user unit, and adds **PixelPerch Settings** to your app launcher.
 
-### Option 2: Prebuilt Release (no Rust needed)
+*(Make sure `~/.local/bin` is in your `$PATH`, or run `~/.local/bin/pixelperch` directly.)*
 
-Download `pixelperch-linux-x86_64.tar.gz` from [Releases](https://github.com/eliasdevsxd/PixelPerch-linux/releases), extract it, and copy `pixelperch` and `pixelperch-settings` to `~/.local/bin/`.
+### Prebuilt Release (no Rust toolchain needed)
 
-### Autostart in `niri` (`~/.config/niri/config.kdl`)
+Download `pixelperch-linux-x86_64.tar.gz` from [Releases](https://github.com/eliasdevsxd/PixelPerch-linux/releases) (when published), extract it, and copy `pixelperch` and `pixelperch-settings` into `~/.local/bin/`.
 
-```kdl
-spawn-at-startup "pixelperch"
-```
+## Autostart
 
-### Configuration
+Pick the one that matches your compositor (or use systemd on any desktop):
 
-Created automatically on first run at `~/.config/pixelperch/config.toml`.
+- **Niri** (`~/.config/niri/config.kdl`):
+  ```kdl
+  spawn-at-startup "pixelperch"
+  ```
+- **Hyprland** (`~/.config/hypr/hyprland.conf`):
+  ```ini
+  exec-once = pixelperch
+  ```
+- **Sway** (`~/.config/sway/config`):
+  ```
+  exec pixelperch
+  ```
+- **KDE Plasma / Any distro (systemd):**
+  ```bash
+  systemctl --user enable --now pixelperch
+  ```
+
+## Configuration
+
+Open **PixelPerch Settings** from your app launcher, click the **⚙** icon inside the expanded island, or edit `~/.config/pixelperch/config.toml` directly (edits reload live).
 
 ## Distribution Packaging
 
-- **Arch Linux:** `packaging/arch/PKGBUILD`
-- **All distros:** Prebuilt static/release tarballs or AppImage via GitHub Releases (`target/release/pixelperch`), plus `cargo install`.
-- **Systemd user unit:** `packaging/pixelperch.service`
+- **Arch Linux:** [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD)
+- **Systemd user unit:** [`packaging/pixelperch.service`](packaging/pixelperch.service)
 
 ## Licence
 
-[MIT](LICENSE). Brand logos in `assets/brands/` belong to their respective owners (see `assets/brands/LICENSE.txt`).
+[MIT](LICENSE). Brand logos in `assets/brands/` belong to their respective owners (see [`assets/brands/LICENSE.txt`](assets/brands/LICENSE.txt)).

@@ -1,0 +1,12 @@
+[Unit]
+Description=PixelPerch Dynamic Island for Wayland
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/pixelperch
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

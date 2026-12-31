@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PixelPerch Settings
+Comment=Customize PixelPerch Dynamic Island
+Exec=pixelperch-settings
+Icon=com.pixelperch.settings
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+StartupNotify=true

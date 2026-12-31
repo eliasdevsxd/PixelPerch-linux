@@ -1,0 +1,33 @@
+# Maintainer: eliasdevsxd
+pkgname=pixelperch-linux
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Pure-Rust Dynamic-Island-style notch for Linux Wayland (niri, Hyprland, Sway, KDE)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/eliasdevsxd/PixelPerch-linux"
+license=('MIT')
+depends=('gtk4' 'libadwaita')
+optdepends=(
+  'wl-clipboard: Clipboard history tab'
+  'wireplumber: PipeWire volume controls'
+  'brightnessctl: Screen brightness controls'
+  'networkmanager: Wi-Fi toggle'
+  'bluez-utils: Bluetooth toggle'
+)
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/PixelPerch-linux-$pkgver"
+  cargo build --release --locked --workspace
+}
+
+package() {
+  cd "$srcdir/PixelPerch-linux-$pkgver"
+  install -Dm755 "target/release/pixelperch" "$pkgdir/usr/bin/pixelperch"
+  install -Dm755 "target/release/pixelperch-settings" "$pkgdir/usr/bin/pixelperch-settings"
+  install -Dm644 "packaging/com.pixelperch.settings.desktop" "$pkgdir/usr/share/applications/com.pixelperch.settings.desktop"
+  install -Dm644 "assets/logo.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/com.pixelperch.settings.png"
+  install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
